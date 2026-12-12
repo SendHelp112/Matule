@@ -2,7 +2,10 @@ package com.example.matule.presentation.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.activity.compose.LocalActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
@@ -10,9 +13,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.example.matule.di.AppContainer
 import com.example.matule.domain.model.StartDestination
+import com.example.matule.presentation.common.BiometricHelper
 import com.example.matule.presentation.common.viewModelFactoryOf
 import com.example.matule.presentation.login.LoginScreen
 import com.example.matule.presentation.login.LoginViewModel
+import com.example.matule.presentation.pin.PinCreateScreen
+import com.example.matule.presentation.pin.PinCreateViewModel
+import com.example.matule.presentation.pin.PinEnterScreen
+import com.example.matule.presentation.pin.PinEnterViewModel
 import com.example.matule.presentation.profilecreate.ProfileCreateScreen
 import com.example.matule.presentation.profilecreate.ProfileCreateViewModel
 import com.example.matule.presentation.profilepassword.ProfilePasswordScreen
@@ -24,8 +32,6 @@ private class Stub(val title: String, val targets: List<String>)
 
 /** Временные заглушки экранов, которые ещё не готовы. Заменяются настоящими экранами. */
 private val stubs = mapOf(
-    Routes.PIN_CREATE to Stub("Создание PIN-кода", listOf(Routes.PROFILE)),
-    Routes.PIN_ENTER to Stub("Вход по PIN-коду", listOf(Routes.PROFILE)),
     Routes.PROFILE to Stub("Профиль", listOf(Routes.LOGIN))
 )
 
@@ -39,6 +45,8 @@ private val stubs = mapOf(
 @Composable
 fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val activity = LocalActivity.current as FragmentActivity
+    val biometric = remember { BiometricHelper(activity) }
 
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
@@ -112,6 +120,35 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 onRegistered = {
                     navController.navigate(Routes.PIN_CREATE) {
                         popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.PIN_CREATE) {
+            val viewModel: PinCreateViewModel = viewModel(
+                factory = viewModelFactoryOf { PinCreateViewModel(container.createPinUseCase) }
+            )
+            PinCreateScreen(
+                viewModel = viewModel,
+                onCreated = {
+                    navController.navigate(Routes.PROFILE) {
+                        popUpTo(Routes.PIN_CREATE) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.PIN_ENTER) {
+            val viewModel: PinEnterViewModel = viewModel(
+                factory = viewModelFactoryOf { PinEnterViewModel(container.verifyPinUseCase) }
+            )
+            PinEnterScreen(
+                viewModel = viewModel,
+                biometric = biometric,
+                onSuccess = {
+                    navController.navigate(Routes.PROFILE) {
+                        popUpTo(Routes.PIN_ENTER) { inclusive = true }
                     }
                 }
             )

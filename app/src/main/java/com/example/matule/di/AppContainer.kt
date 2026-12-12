@@ -22,6 +22,8 @@ import com.example.network.MatuleNetwork
 import com.example.matule.domain.usecase.GetStartDestinationUseCase
 import com.example.matule.data.repository.RegistrationDraftRepositoryImpl
 import com.example.matule.domain.repository.RegistrationDraftRepository
+import com.example.matule.domain.usecase.CreatePinUseCase
+import com.example.matule.domain.usecase.VerifyPinUseCase
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -78,4 +80,11 @@ class AppContainer(context: Context) {
     /** Черновик регистрации (данные экрана «Создание профиля»). */
     val registrationDraftRepository: RegistrationDraftRepository =
         RegistrationDraftRepositoryImpl(preferences)
+
+    /** Сценарий создания PIN-кода. */
+    val createPinUseCase = CreatePinUseCase(pinRepository)
+
+    /** Сценарий проверки PIN-кода. */
+    val verifyPinUseCase = VerifyPinUseCase(pinRepository)
+
 }
