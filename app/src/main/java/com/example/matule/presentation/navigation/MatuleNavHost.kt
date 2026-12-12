@@ -13,6 +13,10 @@ import com.example.matule.domain.model.StartDestination
 import com.example.matule.presentation.common.viewModelFactoryOf
 import com.example.matule.presentation.login.LoginScreen
 import com.example.matule.presentation.login.LoginViewModel
+import com.example.matule.presentation.profilecreate.ProfileCreateScreen
+import com.example.matule.presentation.profilecreate.ProfileCreateViewModel
+import com.example.matule.presentation.profilepassword.ProfilePasswordScreen
+import com.example.matule.presentation.profilepassword.ProfilePasswordViewModel
 import com.example.matule.presentation.splash.SplashScreen
 
 /** Описание заглушки экрана: название и экраны, на которые с неё можно перейти. */
@@ -20,8 +24,6 @@ private class Stub(val title: String, val targets: List<String>)
 
 /** Временные заглушки экранов, которые ещё не готовы. Заменяются настоящими экранами. */
 private val stubs = mapOf(
-    Routes.PROFILE_CREATE to Stub("Создание профиля", listOf(Routes.PROFILE_PASSWORD)),
-    Routes.PROFILE_PASSWORD to Stub("Создание пароля профиля", listOf(Routes.PIN_CREATE)),
     Routes.PIN_CREATE to Stub("Создание PIN-кода", listOf(Routes.PROFILE)),
     Routes.PIN_ENTER to Stub("Вход по PIN-коду", listOf(Routes.PROFILE)),
     Routes.PROFILE to Stub("Профиль", listOf(Routes.LOGIN))
@@ -81,6 +83,37 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                     }
                 },
                 onRegister = { navController.navigate(Routes.PROFILE_CREATE) }
+            )
+        }
+
+        composable(Routes.PROFILE_CREATE) {
+            val viewModel: ProfileCreateViewModel = viewModel(
+                factory = viewModelFactoryOf {
+                    ProfileCreateViewModel(container.registrationDraftRepository)
+                }
+            )
+            ProfileCreateScreen(
+                viewModel = viewModel,
+                onNext = { navController.navigate(Routes.PROFILE_PASSWORD) }
+            )
+        }
+
+        composable(Routes.PROFILE_PASSWORD) {
+            val viewModel: ProfilePasswordViewModel = viewModel(
+                factory = viewModelFactoryOf {
+                    ProfilePasswordViewModel(
+                        container.registrationDraftRepository,
+                        container.registerUseCase
+                    )
+                }
+            )
+            ProfilePasswordScreen(
+                viewModel = viewModel,
+                onRegistered = {
+                    navController.navigate(Routes.PIN_CREATE) {
+                        popUpTo(Routes.LOGIN) { inclusive = true }
+                    }
+                }
             )
         }
 

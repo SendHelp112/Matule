@@ -36,6 +36,7 @@ import com.example.uikit.ui.captionRegular
 import com.example.uikit.ui.description
 import com.example.uikit.ui.textRegular
 import com.example.uikit.ui.title2ExtraBold
+import com.example.matule.presentation.common.EmojiTitle
 
 /**
  * Экран «Вход и регистрация».
@@ -108,11 +109,7 @@ private fun LoginContent(
         ) {
             Spacer(modifier = Modifier.height(40.dp))
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(text = "✋", fontSize = 28.sp)
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(text = "Добро пожаловать!", style = title2ExtraBold, color = Color.Black)
-            }
+            EmojiTitle(emoji = "✋", title = "Добро пожаловать!")
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Войдите, чтобы пользоваться функциями приложения",

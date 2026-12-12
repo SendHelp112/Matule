@@ -20,6 +20,9 @@ import com.example.matule.domain.usecase.LogoutUseCase
 import com.example.matule.domain.usecase.RegisterUseCase
 import com.example.network.MatuleNetwork
 import com.example.matule.domain.usecase.GetStartDestinationUseCase
+import com.example.matule.data.repository.RegistrationDraftRepositoryImpl
+import com.example.matule.domain.repository.RegistrationDraftRepository
+
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
  * (`adb reverse tcp:8090 tcp:8090`).
@@ -71,4 +74,8 @@ class AppContainer(context: Context) {
 
     /** Сценарий выбора стартового экрана. */
     val getStartDestinationUseCase = GetStartDestinationUseCase(sessionRepository, pinRepository)
+
+    /** Черновик регистрации (данные экрана «Создание профиля»). */
+    val registrationDraftRepository: RegistrationDraftRepository =
+        RegistrationDraftRepositoryImpl(preferences)
 }
