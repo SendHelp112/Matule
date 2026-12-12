@@ -22,4 +22,19 @@ object Routes {
 
     /** Профиль. */
     const val PROFILE = "profile"
+
+    /** Политика конфиденциальности (PDF). */
+    const val POLICY = "policy"
+
+    /** Пользовательское соглашение (PDF). */
+    const val AGREEMENT = "agreement"
+
+    /** Экраны, которые открываются без входа. После перезапуска их можно восстановить. */
+    val guest = setOf(LOGIN, PROFILE_CREATE, PROFILE_PASSWORD)
+
+    /** Экраны, доступные после входа и PIN-кода. После перезапуска (и ввода PIN) их можно восстановить. */
+    val authorized = setOf(PROFILE)
+
+    /** Экраны, последний из которых запоминается между запусками приложения. */
+    val restorable = guest + authorized
 }

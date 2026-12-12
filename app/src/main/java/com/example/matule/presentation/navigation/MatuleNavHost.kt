@@ -1,10 +1,10 @@
 package com.example.matule.presentation.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.activity.compose.LocalActivity
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -15,28 +15,23 @@ import com.example.matule.di.AppContainer
 import com.example.matule.domain.model.StartDestination
 import com.example.matule.presentation.common.BiometricHelper
 import com.example.matule.presentation.common.viewModelFactoryOf
+import com.example.matule.presentation.document.PdfViewerScreen
 import com.example.matule.presentation.login.LoginScreen
 import com.example.matule.presentation.login.LoginViewModel
 import com.example.matule.presentation.pin.PinCreateScreen
 import com.example.matule.presentation.pin.PinCreateViewModel
 import com.example.matule.presentation.pin.PinEnterScreen
 import com.example.matule.presentation.pin.PinEnterViewModel
+import com.example.matule.presentation.profile.ProfileScreen
+import com.example.matule.presentation.profile.ProfileViewModel
 import com.example.matule.presentation.profilecreate.ProfileCreateScreen
 import com.example.matule.presentation.profilecreate.ProfileCreateViewModel
 import com.example.matule.presentation.profilepassword.ProfilePasswordScreen
 import com.example.matule.presentation.profilepassword.ProfilePasswordViewModel
 import com.example.matule.presentation.splash.SplashScreen
 
-/** Описание заглушки экрана: название и экраны, на которые с неё можно перейти. */
-private class Stub(val title: String, val targets: List<String>)
-
-/** Временные заглушки экранов, которые ещё не готовы. Заменяются настоящими экранами. */
-private val stubs = mapOf(
-    Routes.PROFILE to Stub("Профиль", listOf(Routes.LOGIN))
-)
-
 /**
- * Граф навигации приложения. Запоминает последний открытый экран (кроме заставки),
+ * Граф навигации приложения. Запоминает последний открытый экран (из [Routes.restorable]),
  * чтобы вернуть его после перезапуска.
  *
  * @param container контейнер зависимостей.
@@ -51,7 +46,7 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
             val route = destination.route
-            if (route != null && route != Routes.SPLASH) {
+            if (route != null && route in Routes.restorable) {
                 container.screenStateRepository.saveLastScreen(route)
             }
         }
@@ -67,8 +62,10 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
         composable(Routes.SPLASH) {
             SplashScreen(
                 onFinished = {
+                    val lastScreen = container.screenStateRepository.getLastScreen()
                     val route = when (container.getStartDestinationUseCase()) {
-                        StartDestination.LOGIN -> Routes.LOGIN
+                        StartDestination.LOGIN ->
+                            lastScreen?.takeIf { it in Routes.guest } ?: Routes.LOGIN
                         StartDestination.PIN_ENTER -> Routes.PIN_ENTER
                         StartDestination.PIN_CREATE -> Routes.PIN_CREATE
                     }
@@ -147,21 +144,53 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 viewModel = viewModel,
                 biometric = biometric,
                 onSuccess = {
-                    navController.navigate(Routes.PROFILE) {
+                    // После входа возвращаем пользователя на экран, где он был до закрытия приложения.
+                    val target = container.screenStateRepository.getLastScreen()
+                        ?.takeIf { it in Routes.authorized }
+                        ?: Routes.PROFILE
+                    navController.navigate(target) {
                         popUpTo(Routes.PIN_ENTER) { inclusive = true }
                     }
                 }
             )
         }
 
-        stubs.forEach { (route, stub) ->
-            composable(route) {
-                PlaceholderScreen(
-                    title = stub.title,
-                    targets = stub.targets,
-                    onNavigate = { navController.navigate(it) }
-                )
-            }
+        composable(Routes.PROFILE) {
+            val viewModel: ProfileViewModel = viewModel(
+                factory = viewModelFactoryOf {
+                    ProfileViewModel(
+                        container.getProfileUseCase,
+                        container.logoutUseCase,
+                        container.settingsRepository
+                    )
+                }
+            )
+            ProfileScreen(
+                viewModel = viewModel,
+                onOpenPolicy = { navController.navigate(Routes.POLICY) },
+                onOpenAgreement = { navController.navigate(Routes.AGREEMENT) },
+                onLoggedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.PROFILE) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.POLICY) {
+            PdfViewerScreen(
+                title = "Политика конфиденциальности",
+                assetName = "privacy_policy.pdf",
+                onBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.AGREEMENT) {
+            PdfViewerScreen(
+                title = "Пользовательское соглашение",
+                assetName = "user_agreement.pdf",
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }

@@ -58,4 +58,6 @@ object PrefKeys {
     const val DRAFT_BIRTH_DATE = "draft_birth_date"
     const val DRAFT_GENDER = "draft_gender"
     const val DRAFT_EMAIL = "draft_email"
+    const val NOTIFICATIONS = "notifications_enabled"
+
 }

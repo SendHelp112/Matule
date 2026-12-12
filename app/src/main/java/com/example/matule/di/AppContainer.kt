@@ -24,6 +24,8 @@ import com.example.matule.data.repository.RegistrationDraftRepositoryImpl
 import com.example.matule.domain.repository.RegistrationDraftRepository
 import com.example.matule.domain.usecase.CreatePinUseCase
 import com.example.matule.domain.usecase.VerifyPinUseCase
+import com.example.matule.data.repository.SettingsRepositoryImpl
+import com.example.matule.domain.repository.SettingsRepository
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -86,5 +88,8 @@ class AppContainer(context: Context) {
 
     /** Сценарий проверки PIN-кода. */
     val verifyPinUseCase = VerifyPinUseCase(pinRepository)
+
+    /** Настройки приложения (например, уведомления). */
+    val settingsRepository: SettingsRepository = SettingsRepositoryImpl(preferences)
 
 }
