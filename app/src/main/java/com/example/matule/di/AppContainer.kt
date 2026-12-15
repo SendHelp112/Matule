@@ -5,27 +5,43 @@ import android.content.pm.ApplicationInfo
 import com.example.matule.data.local.AppPreferences
 import com.example.matule.data.local.PreferencesTokenProvider
 import com.example.matule.data.repository.AuthRepositoryImpl
+import com.example.matule.data.repository.CartRepositoryImpl
+import com.example.matule.data.repository.CatalogRepositoryImpl
+import com.example.matule.data.repository.OrderRepositoryImpl
 import com.example.matule.data.repository.PinRepositoryImpl
 import com.example.matule.data.repository.ProfileRepositoryImpl
+import com.example.matule.data.repository.ProjectRepositoryImpl
+import com.example.matule.data.repository.RegistrationDraftRepositoryImpl
 import com.example.matule.data.repository.ScreenStateRepositoryImpl
 import com.example.matule.data.repository.SessionRepositoryImpl
+import com.example.matule.data.repository.SettingsRepositoryImpl
 import com.example.matule.domain.repository.AuthRepository
+import com.example.matule.domain.repository.CartRepository
+import com.example.matule.domain.repository.CatalogRepository
+import com.example.matule.domain.repository.OrderRepository
 import com.example.matule.domain.repository.PinRepository
 import com.example.matule.domain.repository.ProfileRepository
+import com.example.matule.domain.repository.ProjectRepository
+import com.example.matule.domain.repository.RegistrationDraftRepository
 import com.example.matule.domain.repository.ScreenStateRepository
 import com.example.matule.domain.repository.SessionRepository
+import com.example.matule.domain.repository.SettingsRepository
+import com.example.matule.domain.usecase.AddToCartUseCase
+import com.example.matule.domain.usecase.ChangeCartCountUseCase
+import com.example.matule.domain.usecase.CreatePinUseCase
+import com.example.matule.domain.usecase.CreateProjectUseCase
+import com.example.matule.domain.usecase.GetCartUseCase
+import com.example.matule.domain.usecase.GetProductsUseCase
 import com.example.matule.domain.usecase.GetProfileUseCase
+import com.example.matule.domain.usecase.GetProjectsUseCase
+import com.example.matule.domain.usecase.GetPromotionsUseCase
+import com.example.matule.domain.usecase.GetStartDestinationUseCase
 import com.example.matule.domain.usecase.LoginUseCase
 import com.example.matule.domain.usecase.LogoutUseCase
 import com.example.matule.domain.usecase.RegisterUseCase
-import com.example.network.MatuleNetwork
-import com.example.matule.domain.usecase.GetStartDestinationUseCase
-import com.example.matule.data.repository.RegistrationDraftRepositoryImpl
-import com.example.matule.domain.repository.RegistrationDraftRepository
-import com.example.matule.domain.usecase.CreatePinUseCase
+import com.example.matule.domain.usecase.RemoveFromCartUseCase
 import com.example.matule.domain.usecase.VerifyPinUseCase
-import com.example.matule.data.repository.SettingsRepositoryImpl
-import com.example.matule.domain.repository.SettingsRepository
+import com.example.network.MatuleNetwork
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -92,4 +108,41 @@ class AppContainer(context: Context) {
     /** Настройки приложения (например, уведомления). */
     val settingsRepository: SettingsRepository = SettingsRepositoryImpl(preferences)
 
+    // ---------------------------- Спринт 4 ----------------------------
+
+    /** Идентификатор текущего пользователя для корзины, заказов и проектов. */
+    private val currentUserId: () -> String? = { sessionRepository.getUserId() } // ПРОВЕРЬ имя метода
+
+    private val catalogRepository: CatalogRepository =
+        CatalogRepositoryImpl(network.products, network.promotions, network.files)
+    private val cartRepository: CartRepository =
+        CartRepositoryImpl(network.cart, currentUserId)
+    private val orderRepository: OrderRepository =
+        OrderRepositoryImpl(network.orders, currentUserId)
+    private val projectRepository: ProjectRepository =
+        ProjectRepositoryImpl(network.projects, network.files, currentUserId)
+
+    /** Сценарий получения акций. */
+    val getPromotionsUseCase = GetPromotionsUseCase(catalogRepository)
+
+    /** Сценарий получения товаров (фильтр и поиск). */
+    val getProductsUseCase = GetProductsUseCase(catalogRepository)
+
+    /** Сценарий получения корзины. */
+    val getCartUseCase = GetCartUseCase(cartRepository)
+
+    /** Сценарий добавления в корзину. */
+    val addToCartUseCase = AddToCartUseCase(cartRepository)
+
+    /** Сценарий изменения количества в корзине. */
+    val changeCartCountUseCase = ChangeCartCountUseCase(cartRepository)
+
+    /** Сценарий удаления позиции из корзины. */
+    val removeFromCartUseCase = RemoveFromCartUseCase(cartRepository)
+
+    /** Сценарий получения проектов. */
+    val getProjectsUseCase = GetProjectsUseCase(projectRepository)
+
+    /** Сценарий создания проекта. */
+    val createProjectUseCase = CreateProjectUseCase(projectRepository)
 }
