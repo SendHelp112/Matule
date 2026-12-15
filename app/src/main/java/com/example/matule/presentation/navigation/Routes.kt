@@ -20,6 +20,21 @@ object Routes {
     /** Вход по PIN-коду или биометрии. */
     const val PIN_ENTER = "pin_enter"
 
+    /** Главная. */
+    const val HOME = "home"
+
+    /** Каталог. */
+    const val CATALOG = "catalog"
+
+    /** Корзина. */
+    const val CART = "cart"
+
+    /** Список проектов. */
+    const val PROJECTS = "projects"
+
+    /** Создание проекта. */
+    const val PROJECT_CREATE = "project_create"
+
     /** Профиль. */
     const val PROFILE = "profile"
 
@@ -33,7 +48,7 @@ object Routes {
     val guest = setOf(LOGIN, PROFILE_CREATE, PROFILE_PASSWORD)
 
     /** Экраны, доступные после входа и PIN-кода. После перезапуска (и ввода PIN) их можно восстановить. */
-    val authorized = setOf(PROFILE)
+    val authorized = setOf(HOME, CATALOG, PROJECTS, PROFILE)
 
     /** Экраны, последний из которых запоминается между запусками приложения. */
     val restorable = guest + authorized
