@@ -79,3 +79,23 @@ class ToggleCartItemUseCase(
         }
     }
 }
+/**
+ * Полная очистка корзины: удаляет все переданные позиции по одной.
+ * Останавливается на первой ошибке.
+ *
+ * @param removeFromCart сценарий удаления позиции из корзины.
+ */
+class ClearCartUseCase(private val removeFromCart: RemoveFromCartUseCase) {
+    /**
+     * Удаляет позиции.
+     *
+     * @param items позиции корзины, которые нужно удалить.
+     */
+    suspend operator fun invoke(items: List<CartItem>): AppResult<Unit> {
+        for (item in items) {
+            val result = removeFromCart(item.id)
+            if (result is AppResult.Failure) return result
+        }
+        return AppResult.Success(Unit)
+    }
+}

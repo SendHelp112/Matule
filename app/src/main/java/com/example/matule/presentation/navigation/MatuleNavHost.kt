@@ -45,6 +45,8 @@ import com.example.uikit.ui.description
 import com.example.uikit.ui.title3Semibold
 import com.example.matule.presentation.catalog.CatalogScreen
 import com.example.matule.presentation.catalog.CatalogViewModel
+import com.example.matule.presentation.cart.CartScreen
+import com.example.matule.presentation.cart.CartViewModel
 
 /**
  * Граф навигации приложения. Запоминает последний открытый экран (из [Routes.restorable]),
@@ -216,8 +218,24 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 )
             }
 
-            // ВРЕМЕННО: заглушка до этапа 5.
-            composable(Routes.CART) { ComingSoonScreen("Корзина") }
+            composable(Routes.CART) {
+                val viewModel: CartViewModel = viewModel(
+                    factory = viewModelFactoryOf {
+                        CartViewModel(
+                            container.getCartUseCase,
+                            container.changeCartCountUseCase,
+                            container.removeFromCartUseCase,
+                            container.clearCartUseCase,
+                            container.placeOrderUseCase
+                        )
+                    }
+                )
+                CartScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOrderCompleted = { navigateToTab(Routes.HOME) }
+                )
+            }
             // ВРЕМЕННО: заглушка до этапа 6.
             composable(Routes.PROJECTS) { ComingSoonScreen("Проекты") }
 

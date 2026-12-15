@@ -43,6 +43,8 @@ import com.example.matule.domain.usecase.RemoveFromCartUseCase
 import com.example.matule.domain.usecase.VerifyPinUseCase
 import com.example.network.MatuleNetwork
 import com.example.matule.domain.usecase.ToggleCartItemUseCase
+import com.example.matule.domain.usecase.ClearCartUseCase
+import com.example.matule.domain.usecase.PlaceOrderUseCase
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -149,5 +151,11 @@ class AppContainer(context: Context) {
 
     /** Сценарий создания проекта. */
     val createProjectUseCase = CreateProjectUseCase(projectRepository)
+
+    /** Сценарий очистки корзины. */
+    val clearCartUseCase = ClearCartUseCase(removeFromCartUseCase)
+
+    /** Сценарий оформления заказа. */
+    val placeOrderUseCase = PlaceOrderUseCase(orderRepository, clearCartUseCase)
 
 }
