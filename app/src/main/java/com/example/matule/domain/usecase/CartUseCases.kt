@@ -46,3 +46,26 @@ class RemoveFromCartUseCase(private val repository: CartRepository) {
     suspend operator fun invoke(itemId: String): AppResult<Unit> =
         repository.removeItem(itemId)
 }
+
+/**
+ * Переключение товара в корзине: если товар уже лежит в корзине, убирает его, иначе добавляет.
+ * Используется кнопкой «Добавить / Убрать» на карточках товаров.
+ *
+ * @param addToCart сценарий добавления в корзину.
+ * @param removeFromCart сценарий удаления из корзины.
+ */
+class ToggleCartItemUseCase(
+    private val addToCart: AddToCartUseCase,
+    private val removeFromCart: RemoveFromCartUseCase
+) {
+    /**
+     * Выполняет переключение.
+     *
+     * @param productId идентификатор товара, на который нажали.
+     * @param cart текущее содержимое корзины, по нему определяется, есть ли товар в корзине.
+     */
+    suspend operator fun invoke(productId: String, cart: List<CartItem>): AppResult<Unit> {
+        val existing = cart.firstOrNull { it.product.id == productId }
+        return if (existing != null) removeFromCart(existing.id) else addToCart(productId)
+    }
+}

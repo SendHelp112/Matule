@@ -57,4 +57,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.biometric)
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
+
 }

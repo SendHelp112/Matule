@@ -42,6 +42,7 @@ import com.example.matule.domain.usecase.RegisterUseCase
 import com.example.matule.domain.usecase.RemoveFromCartUseCase
 import com.example.matule.domain.usecase.VerifyPinUseCase
 import com.example.network.MatuleNetwork
+import com.example.matule.domain.usecase.ToggleCartItemUseCase
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -140,9 +141,13 @@ class AppContainer(context: Context) {
     /** Сценарий удаления позиции из корзины. */
     val removeFromCartUseCase = RemoveFromCartUseCase(cartRepository)
 
+    /** Сценарий «добавить или убрать» для кнопки на карточке товара. */
+    val toggleCartItemUseCase = ToggleCartItemUseCase(addToCartUseCase, removeFromCartUseCase)
+
     /** Сценарий получения проектов. */
     val getProjectsUseCase = GetProjectsUseCase(projectRepository)
 
     /** Сценарий создания проекта. */
     val createProjectUseCase = CreateProjectUseCase(projectRepository)
+
 }
