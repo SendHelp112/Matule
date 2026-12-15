@@ -43,6 +43,8 @@ import com.example.matule.presentation.profilepassword.ProfilePasswordViewModel
 import com.example.matule.presentation.splash.SplashScreen
 import com.example.uikit.ui.description
 import com.example.uikit.ui.title3Semibold
+import com.example.matule.presentation.catalog.CatalogScreen
+import com.example.matule.presentation.catalog.CatalogViewModel
 
 /**
  * Граф навигации приложения. Запоминает последний открытый экран (из [Routes.restorable]),
@@ -197,9 +199,25 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 )
             }
 
-            // ВРЕМЕННО: заглушка до этапа 4.
-            composable(Routes.CATALOG) { ComingSoonScreen("Каталог") }
+            composable(Routes.CATALOG) {
+                val viewModel: CatalogViewModel = viewModel(
+                    factory = viewModelFactoryOf {
+                        CatalogViewModel(
+                            container.getProductsUseCase,
+                            container.getCartUseCase,
+                            container.toggleCartItemUseCase
+                        )
+                    }
+                )
+                CatalogScreen(
+                    viewModel = viewModel,
+                    onOpenCart = { navController.navigate(Routes.CART) },
+                    onOpenProfile = { navigateToTab(Routes.PROFILE) }
+                )
+            }
 
+            // ВРЕМЕННО: заглушка до этапа 5.
+            composable(Routes.CART) { ComingSoonScreen("Корзина") }
             // ВРЕМЕННО: заглушка до этапа 6.
             composable(Routes.PROJECTS) { ComingSoonScreen("Проекты") }
 

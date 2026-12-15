@@ -142,7 +142,7 @@ class AppContainer(context: Context) {
     val removeFromCartUseCase = RemoveFromCartUseCase(cartRepository)
 
     /** Сценарий «добавить или убрать» для кнопки на карточке товара. */
-    val toggleCartItemUseCase = ToggleCartItemUseCase(addToCartUseCase, removeFromCartUseCase)
+    val toggleCartItemUseCase = ToggleCartItemUseCase(addToCartUseCase, removeFromCartUseCase, getCartUseCase)
 
     /** Сценарий получения проектов. */
     val getProjectsUseCase = GetProjectsUseCase(projectRepository)

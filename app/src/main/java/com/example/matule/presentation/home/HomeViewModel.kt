@@ -156,11 +156,7 @@ class HomeViewModel(
         viewModelScope.launch {
             _state.update { it.copy(isCartBusy = true) }
             toggleCartItem(product.id, _state.value.cart)
-                .onSuccess {
-                    getCart()
-                        .onSuccess { list -> _state.update { it.copy(cart = list) } }
-                        .onFailure { error -> _events.send(HomeEvent.ShowError(error)) }
-                }
+                .onSuccess { list -> _state.update { it.copy(cart = list) } }
                 .onFailure { error -> _events.send(HomeEvent.ShowError(error)) }
             _state.update { it.copy(isCartBusy = false) }
         }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -15,7 +14,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,10 +34,10 @@ import com.example.matule.domain.model.Promotion
 import com.example.matule.presentation.common.CategoryChips
 import com.example.matule.presentation.common.ErrorSnackBar
 import com.example.matule.presentation.common.ProductDetailsSheet
+import com.example.matule.presentation.common.productItems
 import com.example.matule.presentation.common.toColorOrNull
 import com.example.matule.presentation.common.toPriceText
 import com.example.matule.presentation.common.toUserMessage
-import com.example.uikit.components.AppProductCard
 import com.example.uikit.components.AppPromoCard
 import com.example.uikit.components.AppSearchField
 import com.example.uikit.ui.accent
@@ -49,7 +47,6 @@ import com.example.uikit.ui.spacing12
 import com.example.uikit.ui.spacing16
 import com.example.uikit.ui.spacing20
 import com.example.uikit.ui.spacing24
-import com.example.uikit.ui.textRegular
 import com.example.uikit.ui.title3Regular
 
 /**
@@ -142,33 +139,13 @@ private fun HomeContent(
             }
             item { CategoryChips(selected = state.category, onSelect = onCategorySelect) }
 
-            when {
-                state.products.isNotEmpty() -> items(state.products, key = { it.id }) { product ->
-                    AppProductCard(
-                        title = product.title,
-                        category = product.type,
-                        price = product.price.toPriceText(),
-                        inCart = state.isInCart(product.id),
-                        onButtonClick = { onToggleCart(product) },
-                        modifier = Modifier
-                            .padding(horizontal = spacing20)
-                            .clickable { onProductClick(product) }
-                    )
-                }
-                state.isLoading -> item {
-                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = accent)
-                    }
-                }
-                else -> item {
-                    Text(
-                        text = "Ничего не найдено",
-                        style = textRegular,
-                        color = description,
-                        modifier = Modifier.padding(horizontal = spacing20)
-                    )
-                }
-            }
+            productItems(
+                products = state.products,
+                isLoading = state.isLoading,
+                isInCart = state::isInCart,
+                onProductClick = onProductClick,
+                onToggleCart = onToggleCart
+            )
         }
 
         state.selectedProduct?.let { product ->
