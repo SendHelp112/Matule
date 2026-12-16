@@ -51,6 +51,11 @@ import com.example.matule.presentation.projectcreate.ProjectCreateScreen
 import com.example.matule.presentation.projectcreate.ProjectCreateViewModel
 import com.example.matule.presentation.projects.ProjectsScreen
 import com.example.matule.presentation.projects.ProjectsViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.example.matule.presentation.common.NotificationPermissionEffect
+import com.example.matule.presentation.projectdetails.ProjectDetailsScreen
+import com.example.matule.presentation.projectdetails.ProjectDetailsViewModel
 
 /**
  * Граф навигации приложения. Запоминает последний открытый экран (из [Routes.restorable]),
@@ -66,6 +71,9 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
     val biometric = remember { BiometricHelper(activity) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
+
+    // После входа один раз просим разрешение на уведомления.
+    NotificationPermissionEffect(enabled = currentRoute in Routes.authorized)
 
     DisposableEffect(navController) {
         val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
@@ -246,7 +254,8 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 )
                 ProjectsScreen(
                     viewModel = viewModel,
-                    onCreateClick = { navController.navigate(Routes.PROJECT_CREATE) }
+                    onCreateClick = { navController.navigate(Routes.PROJECT_CREATE) },
+                    onOpenProject = { id -> navController.navigate(Routes.projectDetails(id)) }
                 )
             }
 
@@ -262,13 +271,34 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                 )
             }
 
+            composable(
+                route = Routes.PROJECT_DETAILS,
+                arguments = listOf(navArgument("projectId") { type = NavType.StringType })
+            ) { entry ->
+                val projectId = entry.arguments?.getString("projectId").orEmpty()
+                val viewModel: ProjectDetailsViewModel = viewModel(
+                    factory = viewModelFactoryOf {
+                        ProjectDetailsViewModel(
+                            projectId,
+                            container.getProjectUseCase,
+                            container.trackProjectActivityUseCase
+                        )
+                    }
+                )
+                ProjectDetailsScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+
             composable(Routes.PROFILE) {
                 val viewModel: ProfileViewModel = viewModel(
                     factory = viewModelFactoryOf {
                         ProfileViewModel(
                             container.getProfileUseCase,
                             container.logoutUseCase,
-                            container.settingsRepository
+                            container.settingsRepository,
+                            container.cancelRemindersUseCase
                         )
                     }
                 )

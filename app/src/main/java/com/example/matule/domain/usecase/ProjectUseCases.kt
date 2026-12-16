@@ -25,3 +25,13 @@ class CreateProjectUseCase(private val repository: ProjectRepository) {
     suspend operator fun invoke(project: NewProject): AppResult<Project> =
         repository.createProject(project)
 }
+
+/**
+ * Получение одного проекта.
+ *
+ * @param repository проекты пользователя.
+ */
+class GetProjectUseCase(private val repository: ProjectRepository) {
+    /** Возвращает проект с идентификатором [id]. */
+    suspend operator fun invoke(id: String): AppResult<Project> = repository.getProject(id)
+}

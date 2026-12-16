@@ -46,12 +46,14 @@ import com.example.uikit.ui.textRegular
  *
  * @param viewModel ViewModel экрана.
  * @param onCreateClick вызывается при нажатии на «+» (открывает создание проекта).
+ * @param onOpenProject вызывается при нажатии на «Открыть», получает идентификатор проекта.
  * @param modifier модификатор для внешних настроек.
  */
 @Composable
 fun ProjectsScreen(
     viewModel: ProjectsViewModel,
     onCreateClick: () -> Unit,
+    onOpenProject: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsState()
@@ -73,8 +75,7 @@ fun ProjectsScreen(
         isLoading = state.isLoading,
         notice = notice,
         onCreateClick = onCreateClick,
-        // ВРЕМЕННО: экран проекта появится в этапе 8.
-        onOpenClick = { notice = "Просмотр проекта «${it.title}» появится в следующем этапе" },
+        onOpenClick = { onOpenProject(it.id) },
         onNoticeDismiss = { notice = null },
         modifier = modifier
     )

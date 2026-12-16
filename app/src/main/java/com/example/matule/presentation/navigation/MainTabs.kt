@@ -29,7 +29,7 @@ private val mainTabs = listOf(
     MainTab(
         Routes.PROJECTS,
         TabItem("Проекты", tabProjects),
-        setOf(Routes.PROJECTS, Routes.PROJECT_CREATE)
+        setOf(Routes.PROJECTS, Routes.PROJECT_CREATE, Routes.PROJECT_DETAILS)
     ),
     MainTab(Routes.PROFILE, TabItem("Профиль", tabProfile))
 )

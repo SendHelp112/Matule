@@ -45,6 +45,13 @@ import com.example.network.MatuleNetwork
 import com.example.matule.domain.usecase.ToggleCartItemUseCase
 import com.example.matule.domain.usecase.ClearCartUseCase
 import com.example.matule.domain.usecase.PlaceOrderUseCase
+import com.example.matule.data.notification.AlarmReminderScheduler
+import com.example.matule.domain.service.ReminderScheduler
+import com.example.matule.domain.usecase.AppBackgroundUseCase
+import com.example.matule.domain.usecase.AppForegroundUseCase
+import com.example.matule.domain.usecase.CancelRemindersUseCase
+import com.example.matule.domain.usecase.GetProjectUseCase
+import com.example.matule.domain.usecase.TrackProjectActivityUseCase
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -157,5 +164,23 @@ class AppContainer(context: Context) {
 
     /** Сценарий оформления заказа. */
     val placeOrderUseCase = PlaceOrderUseCase(orderRepository, clearCartUseCase)
+
+    private val reminderScheduler: ReminderScheduler = AlarmReminderScheduler(appContext)
+
+    /** Сценарий получения одного проекта. */
+    val getProjectUseCase = GetProjectUseCase(projectRepository)
+
+    /** Сценарий: пользователь работает с проектом. */
+    val trackProjectActivityUseCase =
+        TrackProjectActivityUseCase(reminderScheduler, settingsRepository)
+
+    /** Сценарий: приложение вернулось на передний план. */
+    val appForegroundUseCase = AppForegroundUseCase(reminderScheduler)
+
+    /** Сценарий: приложение ушло в фон. */
+    val appBackgroundUseCase = AppBackgroundUseCase(reminderScheduler, settingsRepository)
+
+    /** Сценарий: отмена всех напоминаний. */
+    val cancelRemindersUseCase = CancelRemindersUseCase(reminderScheduler)
 
 }

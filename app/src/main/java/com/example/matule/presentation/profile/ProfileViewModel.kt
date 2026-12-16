@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.matule.domain.usecase.CancelRemindersUseCase
 
 /**
  * Состояние экрана «Профиль».
@@ -48,11 +49,13 @@ sealed interface ProfileEvent {
  * @property getProfileUseCase Сценарий загрузки профиля.
  * @property logoutUseCase Сценарий выхода из аккаунта.
  * @property settingsRepository Настройки приложения.
+ * @property cancelReminders Сценарий отмены напоминаний.
  */
 class ProfileViewModel(
     private val getProfileUseCase: GetProfileUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val cancelReminders: CancelRemindersUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -94,6 +97,7 @@ class ProfileViewModel(
      * @param enabled Новое состояние тумблера.
      */
     fun onNotificationsChange(enabled: Boolean) {
+        if (!enabled) cancelReminders()
         settingsRepository.setNotificationsEnabled(enabled)
         _state.update { it.copy(notificationsEnabled = enabled) }
     }
@@ -124,6 +128,7 @@ class ProfileViewModel(
 
     /** Удаляет данные сессии на устройстве и просит экран открыть вход. */
     private fun logout() {
+        cancelReminders()
         logoutUseCase()
         _events.trySend(ProfileEvent.LoggedOut)
     }

@@ -2,6 +2,7 @@ package com.example.matule.presentation.common
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.time.format.DateTimeFormatter
 
 /**
  * Подпись «сколько времени прошло с этой даты»: «Прошло 2 дня», «Начато сегодня»
@@ -29,3 +30,8 @@ private fun pluralDays(count: Long): String {
         else -> "дней"
     }
 }
+
+private val displayFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy")
+
+/** Дата в виде `26.11.2026` для показа на экране. */
+fun LocalDate.toDisplayText(): String = format(displayFormatter)

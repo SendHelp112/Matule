@@ -27,6 +27,8 @@ class ProjectRepositoryImpl(
         projectService.getProjects().toAppResult { response ->
             response.items.map { it.toDomain(fileUrlProvider) }
         }
+    override suspend fun getProject(id: String): AppResult<Project> =
+        projectService.getProject(id).toAppResult { it.toDomain(fileUrlProvider) }
 
     override suspend fun createProject(project: NewProject): AppResult<Project> =
         withUser(currentUserId()) { userId ->

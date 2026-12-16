@@ -1,10 +1,11 @@
 package com.example.matule
 
 import android.app.Application
+import com.example.matule.data.notification.NotificationHelper
 import com.example.matule.di.AppContainer
 
 /**
- * Класс приложения. Создаёт контейнер зависимостей один раз при запуске.
+ * Класс приложения. Создаёт контейнер зависимостей и канал уведомлений один раз при запуске.
  */
 class MatuleApp : Application() {
 
@@ -15,5 +16,6 @@ class MatuleApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        NotificationHelper.createChannel(this)
     }
 }

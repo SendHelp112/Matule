@@ -35,6 +35,15 @@ object Routes {
     /** Создание проекта. */
     const val PROJECT_CREATE = "project_create"
 
+    /** Просмотр проекта; `{projectId}` подставляется при переходе. */
+    const val PROJECT_DETAILS = "project/{projectId}"
+
+    /**
+     * Адрес экрана просмотра конкретного проекта.
+     *
+     * @param id идентификатор проекта.
+     */
+    fun projectDetails(id: String) = "project/$id"
     /** Профиль. */
     const val PROFILE = "profile"
 
