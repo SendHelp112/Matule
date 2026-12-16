@@ -52,6 +52,10 @@ import com.example.matule.domain.usecase.AppForegroundUseCase
 import com.example.matule.domain.usecase.CancelRemindersUseCase
 import com.example.matule.domain.usecase.GetProjectUseCase
 import com.example.matule.domain.usecase.TrackProjectActivityUseCase
+import com.example.matule.data.local.HomeCacheImpl
+import com.example.matule.data.repository.CachingCatalogRepository
+import com.example.matule.domain.repository.HomeCache
+import com.example.matule.domain.usecase.GetHomeCacheUseCase
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -123,8 +127,14 @@ class AppContainer(context: Context) {
     /** Идентификатор текущего пользователя для корзины, заказов и проектов. */
     private val currentUserId: () -> String? = { sessionRepository.getUserId() } // ПРОВЕРЬ имя метода
 
-    private val catalogRepository: CatalogRepository =
-        CatalogRepositoryImpl(network.products, network.promotions, network.files)
+    private val homeCache: HomeCache = HomeCacheImpl(appContext)
+    private val catalogRepository: CatalogRepository = CachingCatalogRepository(
+        delegate = CatalogRepositoryImpl(network.products, network.promotions, network.files),
+        cache = homeCache
+    )
+
+    /** Сценарий получения сохранённого содержимого Главной. */
+    val getHomeCacheUseCase = GetHomeCacheUseCase(homeCache)
     private val cartRepository: CartRepository =
         CartRepositoryImpl(network.cart, currentUserId)
     private val orderRepository: OrderRepository =

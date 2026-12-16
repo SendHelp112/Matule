@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.example.matule.domain.usecase.GetHomeCacheUseCase
 
 /**
  * Состояние экрана «Главная».
@@ -67,12 +68,14 @@ sealed interface HomeEvent {
  * @param getProducts сценарий получения товаров.
  * @param getCart сценарий получения корзины.
  * @param toggleCartItem сценарий «добавить или убрать».
+ * @param getHomeCache сценарий получения сохранённого содержимого Главной.
  */
 class HomeViewModel(
     private val getPromotions: GetPromotionsUseCase,
     private val getProducts: GetProductsUseCase,
     private val getCart: GetCartUseCase,
-    private val toggleCartItem: ToggleCartItemUseCase
+    private val toggleCartItem: ToggleCartItemUseCase,
+    private val getHomeCache: GetHomeCacheUseCase
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeUiState())
@@ -88,6 +91,9 @@ class HomeViewModel(
     private var productsJob: Job? = null
 
     init {
+        // Сначала показываем сохранённое, потом обновляем с сервера.
+        val cached = getHomeCache()
+        _state.update { it.copy(promotions = cached.promotions, products = cached.products) }
         refresh()
     }
 
@@ -122,13 +128,17 @@ class HomeViewModel(
      * @param category выбранная категория.
      */
     fun onCategoryChange(category: ProductCategory) {
-        if (category == _state.value.category) return
+        val previous = _state.value.category
+        if (category == previous) return
         _state.update { it.copy(category = category) }
         productsJob?.cancel()
         productsJob = viewModelScope.launch {
             getProducts(category)
                 .onSuccess { list -> _state.update { it.copy(products = list) } }
-                .onFailure { error -> _events.send(HomeEvent.ShowError(error)) }
+                .onFailure { error ->
+                    _state.update { it.copy(category = previous) }
+                    _events.send(HomeEvent.ShowError(error))
+                }
         }
     }
 

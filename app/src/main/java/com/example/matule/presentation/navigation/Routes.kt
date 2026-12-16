@@ -43,7 +43,7 @@ object Routes {
      *
      * @param id идентификатор проекта.
      */
-    fun projectDetails(id: String) = "project/$id"
+    fun projectDetails(id: String) = "$PROJECT_PREFIX$id"
     /** Профиль. */
     const val PROFILE = "profile"
 
@@ -53,12 +53,26 @@ object Routes {
     /** Пользовательское соглашение (PDF). */
     const val AGREEMENT = "agreement"
 
+    /** Начало адреса экрана просмотра проекта. */
+    private const val PROJECT_PREFIX = "project/"
+
     /** Экраны, которые открываются без входа. После перезапуска их можно восстановить. */
     val guest = setOf(LOGIN, PROFILE_CREATE, PROFILE_PASSWORD)
 
-    /** Экраны, доступные после входа и PIN-кода. После перезапуска (и ввода PIN) их можно восстановить. */
-    val authorized = setOf(HOME, CATALOG, PROJECTS, PROFILE)
+    /** Экраны без параметров, доступные после входа и PIN-кода. */
+    val authorized = setOf(HOME, CATALOG, CART, PROJECTS, PROJECT_CREATE, PROFILE)
 
     /** Экраны, последний из которых запоминается между запусками приложения. */
     val restorable = guest + authorized
+
+    /**
+     * Можно ли восстановить экран [route] после перезапуска.
+     * Просмотр проекта запоминается вместе с идентификатором проекта (`project/abc123`).
+     */
+    fun isRestorable(route: String): Boolean =
+        route in restorable || route.startsWith(PROJECT_PREFIX)
+
+    /** Относится ли экран [route] к тем, что доступны только после входа. */
+    fun isAuthorized(route: String): Boolean =
+        route in authorized || route.startsWith(PROJECT_PREFIX)
 }

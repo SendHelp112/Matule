@@ -76,10 +76,16 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
     NotificationPermissionEffect(enabled = currentRoute in Routes.authorized)
 
     DisposableEffect(navController) {
-        val listener = NavController.OnDestinationChangedListener { _, destination, _ ->
-            val route = destination.route
-            if (route != null && route in Routes.restorable) {
-                container.screenStateRepository.saveLastScreen(route)
+        val listener = NavController.OnDestinationChangedListener { _, destination, arguments ->
+            val route = destination.route ?: return@OnDestinationChangedListener
+            // Для просмотра проекта запоминаем конкретный адрес вместе с идентификатором.
+            val screen = if (route == Routes.PROJECT_DETAILS) {
+                arguments?.getString("projectId")?.let { Routes.projectDetails(it) }
+            } else {
+                route
+            }
+            if (screen != null && Routes.isRestorable(screen)) {
+                container.screenStateRepository.saveLastScreen(screen)
             }
         }
         navController.addOnDestinationChangedListener(listener)
@@ -187,7 +193,7 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                     onSuccess = {
                         // После входа возвращаем пользователя на экран, где он был до закрытия приложения.
                         val target = container.screenStateRepository.getLastScreen()
-                            ?.takeIf { it in Routes.authorized }
+                            ?.takeIf { Routes.isAuthorized(it) }
                             ?: Routes.HOME
                         navController.navigate(target) {
                             popUpTo(Routes.PIN_ENTER) { inclusive = true }
@@ -203,7 +209,8 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                             container.getPromotionsUseCase,
                             container.getProductsUseCase,
                             container.getCartUseCase,
-                            container.toggleCartItemUseCase
+                            container.toggleCartItemUseCase,
+                            container.getHomeCacheUseCase
                         )
                     }
                 )
