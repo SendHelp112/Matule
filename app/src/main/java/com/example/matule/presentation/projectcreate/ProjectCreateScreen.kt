@@ -1,6 +1,8 @@
 package com.example.matule.presentation.projectcreate
 
+import android.content.ActivityNotFoundException
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -34,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,9 +52,11 @@ import com.example.matule.domain.model.ProjectAudience
 import com.example.matule.domain.model.ProjectCategory
 import com.example.matule.domain.model.ProjectPhoto
 import com.example.matule.domain.model.ProjectType
+import com.example.matule.presentation.common.CameraFiles
 import com.example.matule.presentation.common.DateMaskTransformation
 import com.example.matule.presentation.common.ErrorSnackBar
 import com.example.matule.presentation.common.PhotoReader
+import com.example.matule.presentation.common.PhotoSourceSheet
 import com.example.matule.presentation.common.toUserMessage
 import com.example.uikit.components.AppButton
 import com.example.uikit.components.AppHeader
@@ -90,20 +95,37 @@ fun ProjectCreateScreen(
 ) {
     val state by viewModel.state.collectAsState()
     var notice by remember { mutableStateOf<String?>(null) }
+    var showSourceSheet by rememberSaveable { mutableStateOf(false) }
+    // Адрес, куда камера пишет снимок; сохраняется, если Activity пересоздадут, пока открыта камера.
+    var cameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    // ВРЕМЕННО: нажатие на «+» сразу открывает галерею. В этапе 7 появится шторка «Галерея / Камера».
+    // Общая обработка выбранного фото (из галереи или с камеры).
+    val onPhotoPicked: (Uri, Boolean) -> Unit = { uri, isTemporary ->
+        scope.launch {
+            val photo = withContext(Dispatchers.IO) {
+                PhotoReader.read(context, uri).also {
+                    if (isTemporary) CameraFiles.clear(context)
+                }
+            }
+            if (photo != null) viewModel.onPhotoSelected(photo)
+            else notice = "Не удалось прочитать фото"
+        }
+    }
+
     val galleryLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val photo = withContext(Dispatchers.IO) { PhotoReader.read(context, uri) }
-                if (photo != null) viewModel.onPhotoSelected(photo)
-                else notice = "Не удалось прочитать фото"
-            }
-        }
+        if (uri != null) onPhotoPicked(uri, false)
+    }
+
+    val cameraLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.TakePicture()
+    ) { success ->
+        val uri = cameraUri
+        cameraUri = null
+        if (success && uri != null) onPhotoPicked(uri, true)
     }
 
     LaunchedEffect(Unit) {
@@ -125,15 +147,34 @@ fun ProjectCreateScreen(
         onAudienceChange = viewModel::onAudienceChange,
         onSourceChange = viewModel::onSourceChange,
         onCategoryChange = viewModel::onCategoryChange,
-        onPhotoClick = {
-            galleryLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
-        },
+        onPhotoClick = { showSourceSheet = true },
         onSubmit = viewModel::onSubmit,
         onNoticeDismiss = { notice = null },
         modifier = modifier
     )
+
+    if (showSourceSheet) {
+        PhotoSourceSheet(
+            onGalleryClick = {
+                showSourceSheet = false
+                galleryLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            },
+            onCameraClick = {
+                showSourceSheet = false
+                val uri = CameraFiles.newPhotoUri(context)
+                cameraUri = uri
+                try {
+                    cameraLauncher.launch(uri)
+                } catch (e: ActivityNotFoundException) {
+                    cameraUri = null
+                    notice = "На устройстве нет приложения камеры"
+                }
+            },
+            onDismiss = { showSourceSheet = false }
+        )
+    }
 }
 
 /**
