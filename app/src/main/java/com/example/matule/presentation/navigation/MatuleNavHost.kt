@@ -47,6 +47,10 @@ import com.example.matule.presentation.catalog.CatalogScreen
 import com.example.matule.presentation.catalog.CatalogViewModel
 import com.example.matule.presentation.cart.CartScreen
 import com.example.matule.presentation.cart.CartViewModel
+import com.example.matule.presentation.projectcreate.ProjectCreateScreen
+import com.example.matule.presentation.projectcreate.ProjectCreateViewModel
+import com.example.matule.presentation.projects.ProjectsScreen
+import com.example.matule.presentation.projects.ProjectsViewModel
 
 /**
  * Граф навигации приложения. Запоминает последний открытый экран (из [Routes.restorable]),
@@ -236,8 +240,27 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
                     onOrderCompleted = { navigateToTab(Routes.HOME) }
                 )
             }
-            // ВРЕМЕННО: заглушка до этапа 6.
-            composable(Routes.PROJECTS) { ComingSoonScreen("Проекты") }
+            composable(Routes.PROJECTS) {
+                val viewModel: ProjectsViewModel = viewModel(
+                    factory = viewModelFactoryOf { ProjectsViewModel(container.getProjectsUseCase) }
+                )
+                ProjectsScreen(
+                    viewModel = viewModel,
+                    onCreateClick = { navController.navigate(Routes.PROJECT_CREATE) }
+                )
+            }
+
+            composable(Routes.PROJECT_CREATE) {
+                val viewModel: ProjectCreateViewModel = viewModel(
+                    factory = viewModelFactoryOf {
+                        ProjectCreateViewModel(container.createProjectUseCase)
+                    }
+                )
+                ProjectCreateScreen(
+                    viewModel = viewModel,
+                    onCreated = { navController.popBackStack() }
+                )
+            }
 
             composable(Routes.PROFILE) {
                 val viewModel: ProfileViewModel = viewModel(
@@ -281,20 +304,5 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
         if (shouldShowTabBar(currentRoute)) {
             MainTabBar(currentRoute = currentRoute, onNavigate = navigateToTab)
         }
-    }
-}
-
-/**
- * Временная заглушка для экранов, которые ещё не сделаны.
- *
- * @param title название раздела.
- */
-@Composable
-private fun ComingSoonScreen(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = "$title: скоро", style = title3Semibold, color = description)
     }
 }
