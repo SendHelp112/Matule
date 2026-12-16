@@ -31,30 +31,13 @@ import com.example.matule.presentation.common.ErrorSnackBar
 import com.example.uikit.components.AppButton
 import com.example.uikit.components.AppButtonSize
 import com.example.uikit.components.AppButtonStyle
-import com.example.uikit.components.AppTabBar
 import com.example.uikit.components.AppToggle
-import com.example.uikit.components.TabItem
-import com.example.uikit.components.tabCatalog
-import com.example.uikit.components.tabHome
-import com.example.uikit.components.tabProfile
-import com.example.uikit.components.tabProjects
 import com.example.uikit.ui.description
 import com.example.uikit.ui.error
 import com.example.uikit.ui.textMedium
 import com.example.uikit.ui.textRegular
 import com.example.uikit.ui.title1ExtraBold
 import com.example.uikit.ui.title3Semibold
-
-/** Пункты нижней панели. В этом спринте готов только «Профиль». */
-private val tabs = listOf(
-    TabItem("Главная", tabHome),
-    TabItem("Каталог", tabCatalog),
-    TabItem("Проекты", tabProjects),
-    TabItem("Профиль", tabProfile)
-)
-
-/** Номер пункта «Профиль» в [tabs]. */
-private const val PROFILE_TAB_INDEX = 3
 
 /**
  * Экран «Профиль».
@@ -91,11 +74,6 @@ fun ProfileScreen(
         onOpenPolicy = onOpenPolicy,
         onOpenAgreement = onOpenAgreement,
         onLogoutClick = viewModel::onLogoutClick,
-        onTabSelect = { index ->
-            if (index != PROFILE_TAB_INDEX) {
-                viewModel.onComingSoon("Этот раздел появится в следующих спринтах")
-            }
-        },
         onErrorDismiss = viewModel::onErrorDismiss,
         modifier = modifier
     )
@@ -111,7 +89,6 @@ fun ProfileScreen(
  * @param onOpenPolicy вызывается при нажатии на «Политика конфиденциальности».
  * @param onOpenAgreement вызывается при нажатии на «Пользовательское соглашение».
  * @param onLogoutClick вызывается при нажатии на «Выход».
- * @param onTabSelect вызывается при выборе пункта нижней панели, получает его номер.
  * @param onErrorDismiss вызывается, когда уведомление нужно убрать.
  * @param modifier модификатор для внешних настроек.
  */
@@ -124,7 +101,6 @@ private fun ProfileContent(
     onOpenPolicy: () -> Unit,
     onOpenAgreement: () -> Unit,
     onLogoutClick: () -> Unit,
-    onTabSelect: (Int) -> Unit,
     onErrorDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -176,12 +152,6 @@ private fun ProfileContent(
                     Spacer(modifier = Modifier.height(16.dp))
                 }
             }
-
-            AppTabBar(
-                items = tabs,
-                selectedIndex = PROFILE_TAB_INDEX,
-                onSelect = onTabSelect
-            )
         }
 
         ErrorSnackBar(

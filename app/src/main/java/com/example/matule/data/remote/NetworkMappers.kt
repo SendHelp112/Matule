@@ -58,7 +58,7 @@ internal fun RegistrationData.toUserCreate(): UserCreate = UserCreate(
 )
 
 /** Дата с сервера приходит как `1991-02-28 00:00:00.000Z`: берём первые 10 символов. */
-private fun parseServerDate(value: String): LocalDate =
+internal fun parseServerDate(value: String): LocalDate =
     runCatching { LocalDate.parse(value.take(10)) }.getOrDefault(LocalDate.EPOCH)
 
 private fun NetworkGender.toDomain(): Gender = when (this) {
