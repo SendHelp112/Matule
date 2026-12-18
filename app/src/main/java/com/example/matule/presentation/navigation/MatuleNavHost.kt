@@ -269,7 +269,7 @@ fun MatuleNavHost(container: AppContainer, modifier: Modifier = Modifier) {
             composable(Routes.PROJECT_CREATE) {
                 val viewModel: ProjectCreateViewModel = viewModel(
                     factory = viewModelFactoryOf {
-                        ProjectCreateViewModel(container.createProjectUseCase)
+                        ProjectCreateViewModel(container.createProjectUseCase, container.analyticsTracker)
                     }
                 )
                 ProjectCreateScreen(

@@ -2,14 +2,17 @@ package com.example.matule.presentation.projectcreate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.matule.domain.model.AnalyticsEvent
 import com.example.matule.domain.model.AppError
 import com.example.matule.domain.model.NewProject
 import com.example.matule.domain.model.ProjectAudience
 import com.example.matule.domain.model.ProjectCategory
+import com.example.matule.domain.model.ProjectField
 import com.example.matule.domain.model.ProjectPhoto
 import com.example.matule.domain.model.ProjectType
 import com.example.matule.domain.model.onFailure
 import com.example.matule.domain.model.onSuccess
+import com.example.matule.domain.service.AnalyticsTracker
 import com.example.matule.domain.usecase.CreateProjectUseCase
 import com.example.matule.domain.validation.ProjectValidator
 import kotlinx.coroutines.channels.Channel
@@ -20,6 +23,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Сколько цифр в полностью введённой дате `ддммгггг`. */
+private const val DATE_DIGITS = 8
 
 /**
  * Состояние экрана «Создание проекта». Все поля обязательны.
@@ -101,9 +107,11 @@ sealed interface ProjectCreateEvent {
  * Логика экрана «Создание проекта»: хранение полей формы, проверка и отправка.
  *
  * @param createProject сценарий создания проекта.
+ * @param analytics отправка событий аналитики.
  */
 class ProjectCreateViewModel(
-    private val createProject: CreateProjectUseCase
+    private val createProject: CreateProjectUseCase,
+    private val analytics: AnalyticsTracker
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProjectCreateUiState())
@@ -116,31 +124,71 @@ class ProjectCreateViewModel(
     /** Одноразовые события (успех, ошибки). */
     val events: Flow<ProjectCreateEvent> = _events.receiveAsFlow()
 
+    /** Поля, о заполнении которых уже сообщили: каждое поле отправляется один раз за открытие экрана. */
+    private val reportedFields = mutableSetOf<ProjectField>()
+
+    /**
+     * Сообщает аналитике, что поле заполнено. Повторные вызовы для того же поля игнорируются,
+     * чтобы каждое нажатие клавиши не превращалось в событие.
+     *
+     * @param field поле формы.
+     * @param isFilled true, если поле сейчас заполнено.
+     */
+    private fun reportFilled(field: ProjectField, isFilled: Boolean) {
+        if (isFilled && reportedFields.add(field)) {
+            analytics.track(AnalyticsEvent.ProjectFieldFilled(field))
+        }
+    }
+
     /** Выбран тип проекта. */
-    fun onTypeChange(value: ProjectType) = _state.update { it.copy(type = value) }
+    fun onTypeChange(value: ProjectType) {
+        _state.update { it.copy(type = value) }
+        reportFilled(ProjectField.TYPE, true)
+    }
 
     /** Изменено название проекта. */
-    fun onTitleChange(value: String) = _state.update { it.copy(title = value) }
+    fun onTitleChange(value: String) {
+        _state.update { it.copy(title = value) }
+        reportFilled(ProjectField.TITLE, value.isNotBlank())
+    }
 
     /** Изменена дата начала; всё, кроме цифр, отбрасывается, длина ограничивается восемью. */
-    fun onStartDateChange(value: String) =
-        _state.update { it.copy(startDate = value.filter(Char::isDigit).take(8)) }
+    fun onStartDateChange(value: String) {
+        val digits = value.filter(Char::isDigit).take(8)
+        _state.update { it.copy(startDate = digits) }
+        reportFilled(ProjectField.START_DATE, digits.length == DATE_DIGITS)
+    }
 
     /** Изменена дата окончания; всё, кроме цифр, отбрасывается, длина ограничивается восемью. */
-    fun onEndDateChange(value: String) =
-        _state.update { it.copy(endDate = value.filter(Char::isDigit).take(8)) }
+    fun onEndDateChange(value: String) {
+        val digits = value.filter(Char::isDigit).take(8)
+        _state.update { it.copy(endDate = digits) }
+        reportFilled(ProjectField.END_DATE, digits.length == DATE_DIGITS)
+    }
 
     /** Выбрана аудитория проекта («Кому»). */
-    fun onAudienceChange(value: ProjectAudience) = _state.update { it.copy(audience = value) }
+    fun onAudienceChange(value: ProjectAudience) {
+        _state.update { it.copy(audience = value) }
+        reportFilled(ProjectField.AUDIENCE, true)
+    }
 
     /** Изменён источник описания. */
-    fun onSourceChange(value: String) = _state.update { it.copy(source = value) }
+    fun onSourceChange(value: String) {
+        _state.update { it.copy(source = value) }
+        reportFilled(ProjectField.SOURCE, value.isNotBlank())
+    }
 
     /** Выбрана категория проекта. */
-    fun onCategoryChange(value: ProjectCategory) = _state.update { it.copy(category = value) }
+    fun onCategoryChange(value: ProjectCategory) {
+        _state.update { it.copy(category = value) }
+        reportFilled(ProjectField.CATEGORY, true)
+    }
 
     /** Выбрано фото (из галереи или с камеры). */
-    fun onPhotoSelected(value: ProjectPhoto) = _state.update { it.copy(photo = value) }
+    fun onPhotoSelected(value: ProjectPhoto) {
+        _state.update { it.copy(photo = value) }
+        reportFilled(ProjectField.PHOTO, true)
+    }
 
     /**
      * Кнопка «Подтвердить»: если все поля заполнены верно, отправляет проект на сервер,
@@ -150,6 +198,7 @@ class ProjectCreateViewModel(
         val current = _state.value
         if (current.isSubmitting) return
         val project = current.toNewProject()
+        analytics.track(AnalyticsEvent.ProjectSubmitted(isValid = project != null))
         if (project == null) {
             _state.update { it.copy(showErrors = true) }
             return
