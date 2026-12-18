@@ -56,6 +56,10 @@ import com.example.matule.data.local.HomeCacheImpl
 import com.example.matule.data.repository.CachingCatalogRepository
 import com.example.matule.domain.repository.HomeCache
 import com.example.matule.domain.usecase.GetHomeCacheUseCase
+import com.example.matule.BuildConfig
+import com.example.matule.data.analytics.AppMetricaTracker
+import com.example.matule.data.analytics.LogcatAnalyticsTracker
+import com.example.matule.domain.service.AnalyticsTracker
 
 /**
  * Адрес сервера. `127.0.0.1` работает в эмуляторе при включённом пробросе порта
@@ -192,5 +196,13 @@ class AppContainer(context: Context) {
 
     /** Сценарий: отмена всех напоминаний. */
     val cancelRemindersUseCase = CancelRemindersUseCase(reminderScheduler)
+// ---------------------------- Спринт 5 ----------------------------
 
+    /** Аналитика. Чтобы заменить сервис, достаточно подставить здесь другую реализацию. */
+    val analyticsTracker: AnalyticsTracker =
+        if (BuildConfig.APPMETRICA_API_KEY.isBlank()) {
+            LogcatAnalyticsTracker()
+        } else {
+            AppMetricaTracker(appContext, BuildConfig.APPMETRICA_API_KEY, BuildConfig.DEBUG)
+        }
 }
